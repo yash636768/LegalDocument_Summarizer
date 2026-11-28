@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-paper: #f6f5f1;
+  --bg-card: #ffffff;
+  --ink-primary: #18181b;
+  --ink-muted: #71717a;
+  --border-hairline: #e7e5e0;
+}
+
+.dark {
+  --bg-paper: #0b0f17;
+  --bg-card: #111827;
+  --ink-primary: #f8fafc;
+  --ink-muted: #94a3b8;
+  --border-hairline: #1e293b;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d3cd;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toastSlideUp 0.2s ease-out forwards;
+}

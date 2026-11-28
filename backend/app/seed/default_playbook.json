@@ -1,0 +1,103 @@
+{
+  "playbook_id": "default",
+  "name": "Enterprise SaaS & Indian Commercial Playbook",
+  "description": "Standard fallback positions for Enterprise SaaS MSAs, DPAs, and Vendor Agreements under Indian & Global commercial law.",
+  "rules": [
+    {
+      "rule_id": "rule_indemnity",
+      "pillar": "Indemnification",
+      "standard_position": "Mutual indemnification for third-party IP infringement, bodily injury, and gross negligence, capped at 12 months fees.",
+      "fallback_position": "Mutual IP indemnity with Vendor uncapped only for intentional IP infringement; Customer indemnity limited to Customer Data misuse.",
+      "red_flag_triggers": ["uncapped", "unlimited", "indemnify vendor", "solely by customer", "all claims"],
+      "severity_on_breach": "Critical"
+    },
+    {
+      "rule_id": "rule_liability",
+      "pillar": "Limitation of Liability",
+      "standard_position": "Aggregate liability capped at 12 months of fees paid or payable, with mutual waiver of consequential damages.",
+      "fallback_position": "Super-cap of 2x (24 months fees) for data breach and confidentiality; never uncapped for general breach.",
+      "red_flag_triggers": ["unlimited liability", "no limit", "3 months", "fees paid in prior 1 month", "consequential damages payable by customer"],
+      "severity_on_breach": "Critical"
+    },
+    {
+      "rule_id": "rule_ip",
+      "pillar": "Intellectual Property Ownership",
+      "standard_position": "Each party retains Background IP; Customer owns all Customer Data and custom deliverables paid for.",
+      "fallback_position": "Vendor retains SaaS platform IP; Customer receives perpetual license to outputs/reports.",
+      "red_flag_triggers": ["assigns all", "customer grants perpetual irrevocable", "vendor owns customer data"],
+      "severity_on_breach": "High"
+    },
+    {
+      "rule_id": "rule_termination",
+      "pillar": "Termination (Cause & Convenience)",
+      "standard_position": "Mutual termination for material breach with 30-day cure period; Customer termination for convenience with 30 days notice and pro-rata refund.",
+      "fallback_position": "30-day cure period mandatory; auto-renewal notice window <= 30 days.",
+      "red_flag_triggers": ["solely by vendor", "without cure", "90 days", "auto-renew", "irrevocable lock-in", "no refund"],
+      "severity_on_breach": "High"
+    },
+    {
+      "rule_id": "rule_confidentiality",
+      "pillar": "Confidentiality & Residuals",
+      "standard_position": "Mutual NDA obligations surviving 3-5 years post-termination; no broad residuals clause.",
+      "fallback_position": "Survival of 3 years; trade secrets protected as long as they remain trade secrets.",
+      "red_flag_triggers": ["residuals", "unaided memory", "unilateral confidentiality", "perpetual"],
+      "severity_on_breach": "Medium"
+    },
+    {
+      "rule_id": "rule_payment",
+      "pillar": "Payment Terms & Late Interest",
+      "standard_position": "Net 30 days from undisputed invoice; late interest capped at 1% per month or SBI MCLR.",
+      "fallback_position": "Net 45 days; 15 days to dispute invoices in good faith without suspension.",
+      "red_flag_triggers": ["immediate suspension", "24% per annum", "2% per month", "advance 100%", "non-refundable"],
+      "severity_on_breach": "Medium"
+    },
+    {
+      "rule_id": "rule_noncompete",
+      "pillar": "Non-Compete & Exclusivity",
+      "standard_position": "No post-termination non-compete or exclusivity restraints (void under Sec 27 Indian Contract Act).",
+      "fallback_position": "Narrow non-solicitation of key personnel for 12 months only.",
+      "red_flag_triggers": ["non-compete", "shall not engage", "exclusive", "competing business", "24 months"],
+      "severity_on_breach": "Critical"
+    },
+    {
+      "rule_id": "rule_force_majeure",
+      "pillar": "Force Majeure",
+      "standard_position": "Mutual Force Majeure excusing performance; right to terminate without penalty if FM exceeds 30 days.",
+      "fallback_position": "Right to terminate if FM continues beyond 45 days; payment obligations suspended during outage.",
+      "red_flag_triggers": ["payment obligations shall not be excused", "vendor only", "no termination right"],
+      "severity_on_breach": "Medium"
+    },
+    {
+      "rule_id": "rule_governing_law",
+      "pillar": "Governing Law & Arbitration",
+      "standard_position": "Laws of India; Arbitration under Arbitration & Conciliation Act, 1996 with Bengaluru or Mumbai seat.",
+      "fallback_position": "Neutral seat (Singapore / SIAC or Delhi/Mumbai) with mutual arbitrator appointment.",
+      "red_flag_triggers": ["solely appointed by vendor", "foreign exclusive jurisdiction", "waives jury"],
+      "severity_on_breach": "High"
+    },
+    {
+      "rule_id": "rule_privacy",
+      "pillar": "Data Privacy & Security (DPDP Act / GDPR)",
+      "standard_position": "Compliance with DPDP Act 2023 & ISO 27001; breach notification within 48-72 hours; data deletion within 30 days of exit.",
+      "fallback_position": "Breach notification without undue delay (max 72 hours); DPA executed prior to go-live.",
+      "red_flag_triggers": ["no obligation to notify", "promptly", "as is security", "vendor may sell"],
+      "severity_on_breach": "High"
+    },
+    {
+      "rule_id": "rule_warranties",
+      "pillar": "Warranties & Disclaimers",
+      "standard_position": "99.9% SLA uptime warranty, no malicious code, compliance with laws.",
+      "fallback_position": "99.5% uptime with service credits; 90-day conformance warranty.",
+      "red_flag_triggers": ["strictly as-is", "commercially reasonable efforts", "disclaims all warranties", "no sla"],
+      "severity_on_breach": "Medium"
+    },
+    {
+      "rule_id": "rule_assignment",
+      "pillar": "Assignment & Sub-contracting",
+      "standard_position": "No assignment or sub-contracting without prior written consent, except to affiliates or M&A.",
+      "fallback_position": "Vendor remains fully liable for sub-contractors; prior notice required for sub-processors.",
+      "red_flag_triggers": ["may assign freely", "without notice", "not liable for sub-contractors"],
+      "severity_on_breach": "Medium"
+    }
+  ]
+}

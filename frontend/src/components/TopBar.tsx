@@ -1,0 +1,246 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Scale,
+  Upload,
+  GitCompare,
+  Briefcase,
+  Download,
+  BookOpen,
+  Lock,
+  Unlock,
+  ChevronDown,
+  FileText,
+  Sun,
+  Moon,
+  LayoutDashboard,
+} from "lucide-react";
+import type { ContractSummary } from "@/types/contract";
+import { api } from "@/lib/api";
+
+interface TopBarProps {
+  contracts: ContractSummary[];
+  activeDocId: string;
+  onSelectDoc: (docId: string) => void;
+  onOpenUpload: () => void;
+  onOpenPlaybook: () => void;
+  homeMode: boolean;
+  onToggleHome: () => void;
+  diffMode: boolean;
+  onToggleDiff: () => void;
+  portfolioMode: boolean;
+  onTogglePortfolio: () => void;
+  privacyUnmask: boolean;
+  onTogglePrivacyUnmask: () => void;
+  activePiiMasked: boolean;
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
+}
+
+export default function TopBar({
+  contracts,
+  activeDocId,
+  onSelectDoc,
+  onOpenUpload,
+  onOpenPlaybook,
+  homeMode,
+  onToggleHome,
+  diffMode,
+  onToggleDiff,
+  portfolioMode,
+  onTogglePortfolio,
+  privacyUnmask,
+  onTogglePrivacyUnmask,
+  activePiiMasked,
+  darkMode,
+  onToggleDarkMode,
+}: TopBarProps) {
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
+        setExportOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <header className="h-13 bg-white dark:bg-[#111827] border-b border-[#E7E5E0] dark:border-slate-800 px-4 py-2 flex items-center justify-between gap-3 shrink-0 z-30">
+      {/* Brand + Home/Workbench + Document Switcher */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <button
+          onClick={onToggleHome}
+          className="flex items-center gap-2.5 shrink-0 text-left group"
+          title="Switch between Summarizer Home and 3-Pane Workbench"
+        >
+          <div className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 flex items-center justify-center">
+            <Scale className="w-4 h-4 text-amber-300 dark:text-slate-950" />
+          </div>
+          <div className="leading-none">
+            <div className="font-serif text-[17px] font-semibold tracking-tight text-[#18181B] dark:text-white group-hover:text-amber-800 dark:group-hover:text-amber-400 transition-colors">
+              LexGuard
+            </div>
+            <div className="text-[10px] text-stone-500 dark:text-slate-400 font-medium tracking-wide uppercase">
+              Legal Summarizer
+            </div>
+          </div>
+        </button>
+
+        <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5" />
+
+        <button
+          onClick={onToggleHome}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+            homeMode
+              ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 border-[#18181B] dark:border-amber-500"
+              : "bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800"
+          }`}
+        >
+          <LayoutDashboard className="w-3.5 h-3.5" />
+          {homeMode ? "Summarizer Home" : "All Docs"}
+        </button>
+
+        {!homeMode && (
+          <div className="relative flex items-center">
+            <FileText className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 pointer-events-none" />
+            <select
+              value={activeDocId}
+              onChange={(e) => onSelectDoc(e.target.value)}
+              className="pl-8 pr-7 py-1.5 text-xs font-medium bg-[#F6F5F1] dark:bg-slate-900 border border-[#E7E5E0] dark:border-slate-700 rounded-lg text-[#18181B] dark:text-slate-100 hover:border-stone-300 dark:hover:border-slate-600 focus:outline-none max-w-[250px] truncate transition-colors cursor-pointer"
+            >
+              {contracts.map((c) => (
+                <option key={c.doc_id} value={c.doc_id}>
+                  {c.filename} {c.health_score != null ? `— ${c.health_score}/100` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Workspace Controls */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          onClick={onTogglePortfolio}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+            portfolioMode && !homeMode
+              ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 border-[#18181B] dark:border-amber-500"
+              : "bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800"
+          }`}
+        >
+          <Briefcase className="w-3.5 h-3.5" />
+          Portfolio
+        </button>
+
+        <button
+          onClick={onToggleDiff}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+            diffMode && !homeMode
+              ? "bg-amber-900 dark:bg-amber-600 text-amber-50 border-amber-900 dark:border-amber-600"
+              : "bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800"
+          }`}
+        >
+          <GitCompare className="w-3.5 h-3.5" />
+          Redline Diff
+        </button>
+
+        <button
+          onClick={onOpenPlaybook}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all"
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          Playbook
+        </button>
+
+        {!homeMode && (
+          <button
+            onClick={onTogglePrivacyUnmask}
+            title={
+              activePiiMasked
+                ? "Click to toggle PII re-hydration in responses"
+                : "PII Masking can be enabled on upload"
+            }
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+              activePiiMasked
+                ? privacyUnmask
+                  ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                  : "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                : "bg-[#F6F5F1] dark:bg-slate-900 text-stone-500 dark:text-slate-400 border-[#E7E5E0] dark:border-slate-700"
+            }`}
+          >
+            {activePiiMasked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+            <span>
+              {activePiiMasked ? (privacyUnmask ? "PII: Unmasked" : "PII: Redacted") : "PII: Off"}
+            </span>
+          </button>
+        )}
+
+        <button
+          onClick={onToggleDarkMode}
+          title={darkMode ? "Switch to Warm Paper Light Mode" : "Switch to Executive Dark Mode"}
+          className="p-1.5 rounded-lg border border-[#E7E5E0] dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all"
+        >
+          {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+        </button>
+
+        <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5" />
+
+        <button
+          onClick={onOpenUpload}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 hover:bg-stone-800 dark:hover:bg-amber-400 transition-all shadow-xs"
+        >
+          <Upload className="w-3.5 h-3.5" />
+          New Agreement
+        </button>
+
+        {!homeMode && (
+          <div className="relative" ref={exportRef}>
+            <button
+              onClick={() => setExportOpen((o) => !o)}
+              disabled={!activeDocId}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 disabled:opacity-50 transition-all"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export
+              <ChevronDown className="w-3 h-3" />
+            </button>
+
+            {exportOpen && activeDocId && (
+              <div className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50">
+                <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                  Deliverables
+                </div>
+                <a
+                  href={api.getExportBriefUrl(activeDocId)}
+                  className="block px-3.5 py-2 text-xs text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 font-medium"
+                  onClick={() => setExportOpen(false)}
+                >
+                  Negotiation Brief (.md)
+                </a>
+                <a
+                  href={api.getExportCsvUrl(activeDocId)}
+                  className="block px-3.5 py-2 text-xs text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 font-medium"
+                  onClick={() => setExportOpen(false)}
+                >
+                  Obligation Matrix (.csv)
+                </a>
+                <a
+                  href={api.getExportIcsUrl(activeDocId)}
+                  className="block px-3.5 py-2 text-xs text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 font-medium"
+                  onClick={() => setExportOpen(false)}
+                >
+                  Calendar Reminders (.ics)
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}

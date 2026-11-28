@@ -124,9 +124,9 @@ export default function LeftPaneNavigator({
             });
           }}
           style={{ paddingLeft: `${8 + depth * 12}px` }}
-          className={`group flex items-start gap-1.5 py-1.5 pr-2 rounded-lg cursor-pointer transition-all border-l-2 ${
+          className={`group flex items-start gap-1.5 py-1.5 pr-2 rounded-lg cursor-pointer transition-all duration-200 border-l-2 ${
             isActive
-              ? "bg-[#F6F5F1] dark:bg-slate-800 border-[#18181B] dark:border-amber-400"
+              ? "bg-[#F6F5F1] dark:bg-slate-800 border-[#18181B] dark:border-amber-400 scale-[1.01]"
               : "border-transparent hover:bg-[#F6F5F1]/70 dark:hover:bg-slate-800/50"
           }`}
         >
@@ -175,7 +175,7 @@ export default function LeftPaneNavigator({
         </div>
 
         {hasChildren && isExpanded && (
-          <div>{node.children.map((child) => renderTreeNode(child, depth + 1))}</div>
+          <div className="animate-fade-in">{node.children.map((child) => renderTreeNode(child, depth + 1))}</div>
         )}
       </div>
     );
@@ -222,7 +222,7 @@ export default function LeftPaneNavigator({
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2.5">
+      <div key={activeTab} className="flex-1 overflow-y-auto p-2.5 animate-fade-in">
         {activeTab === "outline" && (
           <div className="space-y-2">
             <div className="flex items-center gap-1.5">
@@ -262,7 +262,7 @@ export default function LeftPaneNavigator({
                 No silent traps or statutory issues detected.
               </p>
             ) : (
-              silentTraps.map((trap) => (
+              silentTraps.map((trap, tIdx) => (
                 <div
                   key={trap.trap_id}
                   onClick={() => {
@@ -276,13 +276,14 @@ export default function LeftPaneNavigator({
                       });
                     }
                   }}
-                  className={`p-3 rounded-xl border transition-all ${
-                    trap.page_number ? "cursor-pointer hover:shadow-xs" : ""
+                  className={`p-3 rounded-xl border transition-all duration-200 animate-fade-in-up ${
+                    trap.page_number ? "cursor-pointer hover:shadow-sm hover:scale-[1.01]" : ""
                   } ${
                     trap.severity === "Critical" || trap.severity === "High"
                       ? "bg-rose-50/60 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-900/60"
                       : "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-900/60"
                   }`}
+                  style={{ animationDelay: `${tIdx * 60}ms` }}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300">
@@ -332,7 +333,7 @@ export default function LeftPaneNavigator({
             {filteredGlossary.length === 0 ? (
               <p className="text-xs text-stone-400 p-4 text-center">No defined terms found.</p>
             ) : (
-              filteredGlossary.map((g) => (
+              filteredGlossary.map((g, gIdx) => (
                 <div
                   key={g.term}
                   onClick={() =>
@@ -344,7 +345,8 @@ export default function LeftPaneNavigator({
                       pulseKey: Date.now(),
                     })
                   }
-                  className="p-2.5 rounded-xl border border-[#E7E5E0] dark:border-slate-800 bg-[#F6F5F1]/60 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800 hover:border-stone-300 dark:hover:border-slate-600 cursor-pointer transition-all"
+                  className="p-2.5 rounded-xl border border-[#E7E5E0] dark:border-slate-800 bg-[#F6F5F1]/60 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800 hover:border-amber-400/80 dark:hover:border-amber-600/70 hover:scale-[1.01] cursor-pointer transition-all duration-200 animate-fade-in-up"
+                  style={{ animationDelay: `${Math.min(gIdx * 40, 280)}ms` }}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="font-serif text-[13px] font-semibold text-[#18181B] dark:text-white">

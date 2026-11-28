@@ -19,6 +19,7 @@ import type {
 
 export default function LexGuardWorkspace() {
   const [contracts, setContracts] = useState<ContractSummary[]>([]);
+  const [loadingContracts, setLoadingContracts] = useState(true);
   const [activeDocId, setActiveDocId] = useState<string>("");
   const [detail, setDetail] = useState<ContractDetailResponse | null>(null);
   const [audit, setAudit] = useState<AuditReportResponse | null>(null);
@@ -89,13 +90,17 @@ export default function LexGuardWorkspace() {
 
   const refreshContracts = useCallback(
     async (preferredId?: string) => {
-      const list = await api.listContracts();
-      setContracts(list);
-      if (preferredId) {
-        setActiveDocId(preferredId);
-      } else if (list.length > 0 && !activeDocId) {
-        const sample = list.find((c) => c.doc_id === "sample_msa_v1") || list[0];
-        setActiveDocId(sample.doc_id);
+      try {
+        const list = await api.listContracts();
+        setContracts(list);
+        if (preferredId) {
+          setActiveDocId(preferredId);
+        } else if (list.length > 0 && !activeDocId) {
+          const sample = list.find((c) => c.doc_id === "sample_msa_v1") || list[0];
+          setActiveDocId(sample.doc_id);
+        }
+      } finally {
+        setLoadingContracts(false);
       }
     },
     [activeDocId]
@@ -182,6 +187,7 @@ export default function LexGuardWorkspace() {
       {homeMode ? (
         <SummarizerHome
           contracts={contracts}
+          loadingContracts={loadingContracts}
           onOpenContract={(id) => {
             setActiveDocId(id);
             setDiffMode(false);
@@ -206,7 +212,7 @@ export default function LexGuardWorkspace() {
           onNotify={notify}
         />
       ) : (
-        <main ref={containerRef} className="flex flex-1 min-h-0 overflow-hidden relative">
+        <main ref={containerRef} className="flex flex-1 min-h-0 overflow-hidden relative animate-fade-in">
           <LeftPaneNavigator
             widthPct={leftPct}
             astTree={detail?.ast_tree || []}

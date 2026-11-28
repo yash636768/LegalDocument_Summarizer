@@ -183,16 +183,18 @@ export default function TopBar({
         <button
           onClick={onToggleDarkMode}
           title={darkMode ? "Switch to Warm Paper Light Mode" : "Switch to Executive Dark Mode"}
-          className="p-1.5 rounded-lg border border-[#E7E5E0] dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all"
+          className="p-1.5 rounded-lg border border-[#E7E5E0] dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all duration-200 active:scale-95"
         >
-          {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+          <span key={darkMode ? "sun" : "moon"} className="block animate-scale-in">
+            {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+          </span>
         </button>
 
         <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5" />
 
         <button
           onClick={onOpenUpload}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 hover:bg-stone-800 dark:hover:bg-amber-400 transition-all shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 hover:bg-stone-800 dark:hover:bg-amber-400 transition-all duration-200 shadow-xs hover:scale-[1.02] active:scale-[0.98]"
         >
           <Upload className="w-3.5 h-3.5" />
           New Agreement
@@ -203,15 +205,17 @@ export default function TopBar({
             <button
               onClick={() => setExportOpen((o) => !o)}
               disabled={!activeDocId}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 disabled:opacity-50 transition-all"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 disabled:opacity-50 transition-all duration-200 active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               Export
-              <ChevronDown className="w-3 h-3" />
+              <ChevronDown
+                className={`w-3 h-3 transition-transform duration-200 ${exportOpen ? "rotate-180" : ""}`}
+              />
             </button>
 
             {exportOpen && activeDocId && (
-              <div className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50">
+              <div className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50 animate-scale-in origin-top-right">
                 <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-stone-400">
                   Deliverables
                 </div>

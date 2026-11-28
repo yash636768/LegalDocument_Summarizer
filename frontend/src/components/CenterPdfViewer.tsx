@@ -11,6 +11,7 @@ import {
   Search,
   ExternalLink,
   X,
+  Loader2,
 } from "lucide-react";
 import type {
   ContractSummary,
@@ -53,6 +54,7 @@ export default function CenterPdfViewer({
   const [zoom, setZoom] = useState(1.0);
   const [currentPage, setCurrentPage] = useState(1);
   const [numPages, setNumPages] = useState(pageCount || 1);
+  const [renderedPages, setRenderedPages] = useState<Record<number, boolean>>({});
   const [pdfError, setPdfError] = useState<string | null>(null);
 
   const [v1Id, setV1Id] = useState("sample_msa_v1");
@@ -79,6 +81,7 @@ export default function CenterPdfViewer({
     async function loadPdf() {
       try {
         setPdfError(null);
+        setRenderedPages({});
         const pdfjsLib = await import("pdfjs-dist");
         pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
@@ -129,6 +132,9 @@ export default function CenterPdfViewer({
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           await page.render({ canvasContext: ctx, viewport }).promise;
+          if (!cancelled) {
+            setRenderedPages((prev) => (prev[p] ? prev : { ...prev, [p]: true }));
+          }
         } catch {
           // ignore render race
         }
@@ -238,8 +244,9 @@ export default function CenterPdfViewer({
             <button
               onClick={handlePortfolioSearch}
               disabled={portfolioLoading}
-              className="px-3.5 py-2 text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 rounded-lg hover:bg-stone-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 rounded-lg hover:bg-stone-800 disabled:opacity-50 transition-all duration-200 active:scale-95"
             >
+              {portfolioLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {portfolioLoading ? "Searching..." : "Query All"}
             </button>
           </div>
@@ -261,10 +268,11 @@ export default function CenterPdfViewer({
             </div>
           )}
 
-          {(portfolioRes?.matches || []).map((m) => (
+          {(portfolioRes?.matches || []).map((m, mIdx) => (
             <div
               key={m.doc_id}
-              className="bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-800 rounded-xl p-3.5 shadow-xs hover:border-amber-400 transition-all"
+              className="bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-800 rounded-xl p-3.5 shadow-xs hover:border-amber-400 hover:shadow-md hover:scale-[1.005] transition-all duration-200 animate-fade-in-up"
+              style={{ animationDelay: `${Math.min(mIdx * 55, 275)}ms` }}
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="font-serif text-sm font-semibold text-[#18181B] dark:text-white">
@@ -326,8 +334,9 @@ export default function CenterPdfViewer({
             <button
               onClick={handleRunDiff}
               disabled={diffLoading}
-              className="px-3 py-1.5 text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 rounded-lg hover:bg-stone-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 rounded-lg hover:bg-stone-800 disabled:opacity-50 transition-all duration-200 active:scale-95"
             >
+              {diffLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {diffLoading ? "Comparing..." : "Compare Versions"}
             </button>
           </div>
@@ -385,7 +394,8 @@ export default function CenterPdfViewer({
               {diffResult.items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-800 rounded-xl p-3.5 space-y-2 shadow-xs"
+                  className="bg-white dark:bg-[#111827] border border-[#E7E5E0] dark:border-slate-800 rounded-xl p-3.5 space-y-2 shadow-xs hover:shadow-sm transition-shadow animate-fade-in-up"
+                  style={{ animationDelay: `${Math.min(idx * 60, 300)}ms` }}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-serif text-[13px] font-semibold text-[#18181B] dark:text-white">
@@ -470,11 +480,14 @@ export default function CenterPdfViewer({
         </div>
 
         {highlight && (
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800 max-w-[200px]">
+          <div
+            key={highlight.pulseKey}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800 max-w-[200px] animate-scale-in"
+          >
             <span className="truncate">{highlight.label || `Page ${highlight.page_number}`}</span>
             <button
               onClick={onClearHighlight}
-              className="hover:text-rose-700 shrink-0"
+              className="hover:text-rose-700 shrink-0 transition-colors"
               title="Clear highlight"
             >
               <X className="w-3 h-3" />
@@ -485,21 +498,21 @@ export default function CenterPdfViewer({
         <div className="flex items-center gap-1">
           <button
             onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.15).toFixed(2)))}
-            className="p-1 rounded hover:bg-[#F6F5F1] dark:hover:bg-slate-800 text-stone-600 dark:text-slate-300"
+            className="p-1 rounded hover:bg-[#F6F5F1] dark:hover:bg-slate-800 text-stone-600 dark:text-slate-300 transition-all duration-150 hover:scale-105 active:scale-95"
             title="Zoom Out"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setZoom(1.0)}
-            className="font-mono text-[11px] font-semibold text-stone-700 dark:text-slate-200 w-11 text-center hover:bg-[#F6F5F1] dark:hover:bg-slate-800 rounded py-0.5"
+            className="font-mono text-[11px] font-semibold text-stone-700 dark:text-slate-200 w-11 text-center hover:bg-[#F6F5F1] dark:hover:bg-slate-800 rounded py-0.5 transition-all duration-150 hover:scale-105 active:scale-95"
             title="Reset Zoom to 100%"
           >
             {Math.round(zoom * 100)}%
           </button>
           <button
             onClick={() => setZoom((z) => Math.min(1.5, +(z + 0.15).toFixed(2)))}
-            className="p-1 rounded hover:bg-[#F6F5F1] dark:hover:bg-slate-800 text-stone-600 dark:text-slate-300"
+            className="p-1 rounded hover:bg-[#F6F5F1] dark:hover:bg-slate-800 text-stone-600 dark:text-slate-300 transition-all duration-150 hover:scale-105 active:scale-95"
             title="Zoom In"
           >
             <ZoomIn className="w-3.5 h-3.5" />
@@ -517,6 +530,7 @@ export default function CenterPdfViewer({
           Array.from({ length: numPages }, (_, idx) => idx + 1).map((pageNum) => {
             const isHighlightedPage = highlight && highlight.page_number === pageNum;
             const boxes = isHighlightedPage ? highlight.bboxes || [] : [];
+            const isRendered = Boolean(renderedPages[pageNum]);
 
             return (
               <div
@@ -525,8 +539,13 @@ export default function CenterPdfViewer({
                 ref={(el) => {
                   pageRefs.current[pageNum] = el;
                 }}
-                className="relative mx-auto bg-white shadow-[0_2px_14px_rgba(0,0,0,0.12)] border border-[#D6D3CD] dark:border-slate-700 rounded-xs overflow-hidden w-fit"
+                className={`relative mx-auto bg-white shadow-[0_2px_14px_rgba(0,0,0,0.12)] border border-[#D6D3CD] dark:border-slate-700 rounded-xs overflow-hidden w-fit min-h-[200px] min-w-[200px] transition-opacity duration-300 ${
+                  isRendered ? "opacity-100 animate-fade-in" : "opacity-90"
+                }`}
               >
+                {!isRendered && (
+                  <div className="absolute inset-0 bg-[#FAF9F6] skeleton-shimmer pointer-events-none" />
+                )}
                 <canvas
                   ref={(el) => {
                     canvasRefs.current[pageNum] = el;

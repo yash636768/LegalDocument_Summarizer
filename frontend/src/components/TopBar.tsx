@@ -70,7 +70,7 @@ export default function TopBar({
   }, []);
 
   return (
-    <header className="h-13 bg-white dark:bg-[#111827] border-b border-[#E7E5E0] dark:border-slate-800 px-4 py-2 flex items-center justify-between gap-3 shrink-0 z-30">
+    <header className="min-h-[56px] bg-white dark:bg-[#111827] border-b border-[#E7E5E0] dark:border-slate-800 px-5 py-2 flex items-center justify-between gap-3 shrink-0 z-30">
       {/* Brand + Home/Workbench + Document Switcher */}
       <div className="flex items-center gap-2.5 min-w-0">
         <button
@@ -93,17 +93,35 @@ export default function TopBar({
 
         <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5" />
 
-        <button
-          onClick={onToggleHome}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-            homeMode
-              ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 border-[#18181B] dark:border-amber-500"
-              : "bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800"
-          }`}
-        >
-          <LayoutDashboard className="w-3.5 h-3.5" />
-          {homeMode ? "Summarizer Home" : "All Docs"}
-        </button>
+        <div className="inline-flex items-center rounded-lg bg-[#F6F5F1] dark:bg-slate-900 border border-[#E7E5E0] dark:border-slate-700 p-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (!homeMode) onToggleHome();
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
+              homeMode
+                ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 shadow-2xs"
+                : "text-stone-600 dark:text-slate-300 hover:text-[#18181B] dark:hover:text-white"
+            }`}
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (homeMode) onToggleHome();
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
+              !homeMode
+                ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 shadow-2xs"
+                : "text-stone-600 dark:text-slate-300 hover:text-[#18181B] dark:hover:text-white"
+            }`}
+          >
+            Workbench
+          </button>
+        </div>
 
         {!homeMode && (
           <div className="relative flex items-center">

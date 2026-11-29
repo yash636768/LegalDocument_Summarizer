@@ -207,6 +207,7 @@ export default function LexGuardWorkspace() {
             setPortfolioMode(false);
             setDiffMode(true);
           }}
+          onOpenPlaybook={() => setPlaybookOpen(true)}
           summaryDepth={summaryDepth}
           onChangeDepth={setSummaryDepth}
           onNotify={notify}

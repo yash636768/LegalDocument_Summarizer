@@ -70,36 +70,36 @@ export default function TopBar({
   }, []);
 
   return (
-    <header className="min-h-[56px] bg-white dark:bg-[#111827] border-b border-[#E7E5E0] dark:border-slate-800 px-5 py-2 flex items-center justify-between gap-3 shrink-0 z-30">
+    <header className="min-h-[56px] bg-white dark:bg-[#111827] border-b border-[#E7E5E0] dark:border-slate-800 px-4 lg:px-5 py-2 flex items-center justify-between gap-2.5 shrink-0 z-30">
       {/* Brand + Home/Workbench + Document Switcher */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <button
           onClick={onToggleHome}
-          className="flex items-center gap-2.5 shrink-0 text-left group"
+          className="flex items-center gap-2.5 shrink-0 text-left group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
           title="Switch between Summarizer Home and 3-Pane Workbench"
         >
-          <div className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 flex items-center justify-center shadow-2xs transition-transform duration-150 group-hover:scale-105">
             <Scale className="w-4 h-4 text-amber-300 dark:text-slate-950" />
           </div>
           <div className="leading-none">
             <div className="font-serif text-[17px] font-semibold tracking-tight text-[#18181B] dark:text-white group-hover:text-amber-800 dark:group-hover:text-amber-400 transition-colors">
               LexGuard
             </div>
-            <div className="text-[10px] text-stone-500 dark:text-slate-400 font-medium tracking-wide uppercase">
+            <div className="hidden lg:block text-[10px] text-stone-500 dark:text-slate-400 font-medium tracking-wide uppercase mt-0.5">
               Legal Summarizer
             </div>
           </div>
         </button>
 
-        <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5" />
+        <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5 shrink-0" />
 
-        <div className="inline-flex items-center rounded-lg bg-[#F6F5F1] dark:bg-slate-900 border border-[#E7E5E0] dark:border-slate-700 p-0.5">
+        <div className="inline-flex items-center h-8 rounded-lg bg-[#F6F5F1] dark:bg-slate-900 border border-[#E7E5E0] dark:border-slate-700 p-0.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               if (!homeMode) onToggleHome();
             }}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/60 ${
               homeMode
                 ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 shadow-2xs"
                 : "text-stone-600 dark:text-slate-300 hover:text-[#18181B] dark:hover:text-white"
@@ -113,7 +113,7 @@ export default function TopBar({
             onClick={() => {
               if (homeMode) onToggleHome();
             }}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/60 ${
               !homeMode
                 ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 shadow-2xs"
                 : "text-stone-600 dark:text-slate-300 hover:text-[#18181B] dark:hover:text-white"
@@ -124,12 +124,13 @@ export default function TopBar({
         </div>
 
         {!homeMode && (
-          <div className="relative flex items-center">
+          <div className="relative flex items-center min-w-0">
             <FileText className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 pointer-events-none" />
             <select
               value={activeDocId}
               onChange={(e) => onSelectDoc(e.target.value)}
-              className="pl-8 pr-7 py-1.5 text-xs font-medium bg-[#F6F5F1] dark:bg-slate-900 border border-[#E7E5E0] dark:border-slate-700 rounded-lg text-[#18181B] dark:text-slate-100 hover:border-stone-300 dark:hover:border-slate-600 focus:outline-none max-w-[250px] truncate transition-colors cursor-pointer"
+              aria-label="Select active agreement"
+              className="h-8 pl-8 pr-6 text-xs font-medium bg-[#F6F5F1] dark:bg-slate-900 border border-[#E7E5E0] dark:border-slate-700 rounded-lg text-[#18181B] dark:text-slate-100 hover:border-stone-300 dark:hover:border-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 max-w-[155px] lg:max-w-[200px] xl:max-w-[250px] truncate transition-colors cursor-pointer"
             >
               {contracts.map((c) => (
                 <option key={c.doc_id} value={c.doc_id}>
@@ -142,37 +143,37 @@ export default function TopBar({
       </div>
 
       {/* Workspace Controls */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar py-0.5">
         <button
           onClick={onTogglePortfolio}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+          className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium border transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
             portfolioMode && !homeMode
               ? "bg-[#18181B] dark:bg-amber-500 text-white dark:text-slate-950 border-[#18181B] dark:border-amber-500"
               : "bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800"
           }`}
         >
           <Briefcase className="w-3.5 h-3.5" />
-          Portfolio
+          <span className="hidden md:inline">Portfolio</span>
         </button>
 
         <button
           onClick={onToggleDiff}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+          className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium border transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
             diffMode && !homeMode
               ? "bg-amber-900 dark:bg-amber-600 text-amber-50 border-amber-900 dark:border-amber-600"
               : "bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800"
           }`}
         >
           <GitCompare className="w-3.5 h-3.5" />
-          Redline Diff
+          <span className="hidden md:inline">Redline Diff</span>
         </button>
 
         <button
           onClick={onOpenPlaybook}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all"
+          className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           <BookOpen className="w-3.5 h-3.5" />
-          Playbook
+          <span className="hidden md:inline">Playbook</span>
         </button>
 
         {!homeMode && (
@@ -183,7 +184,7 @@ export default function TopBar({
                 ? "Click to toggle PII re-hydration in responses"
                 : "PII Masking can be enabled on upload"
             }
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+            className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium border transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 ${
               activePiiMasked
                 ? privacyUnmask
                   ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
@@ -192,7 +193,7 @@ export default function TopBar({
             }`}
           >
             {activePiiMasked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-            <span>
+            <span className="hidden xl:inline">
               {activePiiMasked ? (privacyUnmask ? "PII: Unmasked" : "PII: Redacted") : "PII: Off"}
             </span>
           </button>
@@ -200,22 +201,23 @@ export default function TopBar({
 
         <button
           onClick={onToggleDarkMode}
+          aria-label={darkMode ? "Switch to Warm Paper Light Mode" : "Switch to Executive Dark Mode"}
           title={darkMode ? "Switch to Warm Paper Light Mode" : "Switch to Executive Dark Mode"}
-          className="p-1.5 rounded-lg border border-[#E7E5E0] dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all duration-200 active:scale-95"
+          className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[#E7E5E0] dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-200 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 transition-all duration-200 active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           <span key={darkMode ? "sun" : "moon"} className="block animate-scale-in">
             {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
           </span>
         </button>
 
-        <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5" />
+        <div className="h-5 w-px bg-[#E7E5E0] dark:bg-slate-800 mx-0.5 shrink-0" />
 
         <button
           onClick={onOpenUpload}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 hover:bg-stone-800 dark:hover:bg-amber-400 transition-all duration-200 shadow-xs hover:scale-[1.02] active:scale-[0.98]"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold bg-[#18181B] dark:bg-amber-500 text-[#FAF9F6] dark:text-slate-950 hover:bg-stone-800 dark:hover:bg-amber-400 transition-all duration-200 shadow-xs hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
         >
           <Upload className="w-3.5 h-3.5" />
-          New Agreement
+          <span className="hidden sm:inline">New Agreement</span>
         </button>
 
         {!homeMode && (
@@ -223,10 +225,10 @@ export default function TopBar({
             <button
               onClick={() => setExportOpen((o) => !o)}
               disabled={!activeDocId}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 disabled:opacity-50 transition-all duration-200 active:scale-95"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border border-[#E7E5E0] dark:border-slate-700 hover:bg-[#F6F5F1] dark:hover:bg-slate-800 disabled:opacity-50 transition-all duration-200 active:scale-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
             >
               <Download className="w-3.5 h-3.5" />
-              Export
+              <span className="hidden lg:inline">Export</span>
               <ChevronDown
                 className={`w-3 h-3 transition-transform duration-200 ${exportOpen ? "rotate-180" : ""}`}
               />

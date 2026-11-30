@@ -43,9 +43,23 @@ export default function LexGuardWorkspace() {
   const draggingRef = useRef<"left" | "right" | null>(null);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("lexguard-theme");
+      if (saved === "dark") setDarkMode(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
     if (darkMode) root.classList.add("dark");
     else root.classList.remove("dark");
+    try {
+      localStorage.setItem("lexguard-theme", darkMode ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
   }, [darkMode]);
 
   const notify = useCallback((msg: string) => {
